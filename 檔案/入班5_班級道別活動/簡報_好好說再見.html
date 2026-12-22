@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好好說再見</title>
+<style>
+:root{--fern:#4a7c59;--fern-d:#355c41;--mari:#f9a620;--terra:#b7472a;--cream:#f5f3ed;--ink:#26302a;--muted:#6c7369;--paper:#fffdf8;--line:#e3dfd3;
+  --serif:"Noto Serif TC","Songti TC","DFKai-SB","標楷體",serif;--sans:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#1d221e;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;}
+.slide{position:absolute;inset:0;background:var(--cream);display:none;overflow:hidden;border-radius:4px}
+.slide.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.slide::before{content:"";position:absolute;right:-120px;top:-140px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,#e7efe3 0 60%,transparent 61%)}
+.slide::after{content:"";position:absolute;left:-90px;bottom:-110px;width:300px;height:300px;border-radius:50%;background:#f8eedb}
+.in{position:relative;z-index:1;height:100%;padding:72px 96px;display:flex;flex-direction:column;justify-content:center}
+.pg{position:absolute;right:28px;bottom:20px;z-index:2;color:var(--muted);font-size:18px}
+.ic{display:inline-flex;width:1em;height:1em}.ic svg{width:100%;height:100%}
+h1{font-family:var(--serif);font-size:76px;line-height:1.25;font-weight:900;color:var(--fern-d);letter-spacing:.04em}
+h2{font-family:var(--serif);font-size:50px;line-height:1.3;font-weight:800;margin-bottom:40px}
+h2.big{font-size:60px;text-align:center;margin:0 auto 18px;max-width:1000px}
+.kick{display:inline-block;align-self:flex-start;background:var(--fern);color:#fff;font-size:22px;padding:6px 18px;border-radius:99px;margin-bottom:28px;letter-spacing:.08em}
+.sub{font-size:30px;color:var(--muted);margin-top:18px}
+.t-question .in,.t-end .in{align-items:center;text-align:center}
+.qmark{font-size:96px;color:var(--mari);margin-bottom:18px}
+.t-end .qmark{color:var(--fern)}
+.cards{display:grid;gap:26px;grid-template-columns:repeat(var(--c,3),1fr)}
+.cards.n1{--c:1}.cards.n2,.cards.n4{--c:2}.cards.n3,.cards.n5,.cards.n6{--c:3}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:30px 30px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px -14px rgba(38,48,42,.25)}
+.card .ic{font-size:58px;color:var(--fern)}
+.card:nth-child(3n+2) .ic{color:var(--terra)}.card:nth-child(3n+3) .ic{color:#c47d0e}
+.card b{font-size:38px;font-weight:700;line-height:1.3}
+.card small{font-size:24px;color:var(--muted)}
+.cards.steps{grid-template-columns:1fr;gap:18px}
+.cards.steps .card{flex-direction:row;align-items:center;gap:26px;padding:22px 30px}
+.num{flex:none;width:62px;height:62px;border-radius:50%;background:var(--fern);color:#fff;display:grid;place-items:center;font-size:32px;font-weight:700}
+.timer{align-self:center;width:330px;height:330px;border-radius:50%;border:14px solid var(--line);display:grid;place-items:center;background:var(--paper);transition:border-color .3s}
+.timer span{font-size:104px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.timer.run{border-color:var(--fern)}.timer.run span{color:var(--ink)}
+.timer.done{border-color:var(--terra)}.timer.done span{color:var(--terra)}
+.t-timer .in{align-items:center;text-align:center}.t-timer h2{margin-bottom:30px}
+.hint{font-size:18px;color:var(--muted);margin-top:14px}
+.story{display:flex;gap:30px;align-items:flex-start;background:var(--paper);border-left:10px solid var(--mari);border-radius:18px;padding:40px 44px;box-shadow:0 10px 30px -14px rgba(38,48,42,.25)}
+.story .ic{flex:none;font-size:64px;color:var(--mari)}
+.story p{font-size:36px;line-height:1.65}
+.ex p{font-size:34px}.ans{margin:22px 0 0 40px;font-size:30px;line-height:1.6;display:none;color:var(--fern-d)}.ans.on{display:block}.ans li{margin-bottom:6px}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#111a14ee;color:#e9ece6;font-size:17px;line-height:1.7;padding:16px 24px;display:none;z-index:9;white-space:pre-wrap}
+#notes.on{display:block}
+.ink{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:8;pointer-events:none;touch-action:none}
+body.drawing .slide.on .ink{pointer-events:auto;cursor:crosshair}body.erasing .slide.on .ink{cursor:cell}
+#tools{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:6px;align-items:center;opacity:.35;transition:opacity .2s}
+#tools:hover,body.drawing #tools{opacity:1}
+#tools button{border:1px solid #455048;background:#232a25;color:#e9ece6;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer}
+#tools button.on{background:#b7472a;border-color:#b7472a}
+#tools i{width:20px;height:20px;border-radius:50%;cursor:pointer;border:3px solid transparent;display:none}
+body.drawing #tools i{display:inline-block}#tools i.sel{border-color:#fff}
+body.embed #tools{display:none}
+#black{position:fixed;inset:0;background:#000;display:none;z-index:8}#black.on{display:block}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--mari);transition:width .3s;z-index:7}
+#help{position:fixed;right:12px;top:10px;color:#9aa59c;font-size:13px;z-index:7}
+</style>
+</head>
+<body>
+<div id="stage">
+<section class="slide t-title" data-notes="黑板寫「向○○說再見」。教室不另外布置，照片尺寸不超過 4×6 吋，家屬同意才放。"><div class="in"><div class="kick">校園危機處理・入班輔導</div><h1>好好說再見</h1><p class="sub">我們的道別活動</p></div><div class="pg">1</div></section>
+<section class="slide t-cards" data-notes="四種方式都一樣好。"><div class="in"><h2>今天可以這樣參加</h2><div class="cards n4 cards"><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M224 128a96 96 0 0 1-144.07 83.11l-37.39 12.47a8 8 0 0 1-10.12-10.12l12.47-37.39A96 96 0 1 1 224 128" opacity=".2"/><path d="M128 24a104 104 0 0 0-91.82 152.88l-11.35 34.05a16 16 0 0 0 20.24 20.24l34.05-11.35A104 104 0 1 0 128 24m0 192a87.87 87.87 0 0 1-44.06-11.81a8 8 0 0 0-4-1.08a7.9 7.9 0 0 0-2.53.42L40 216l12.47-37.4a8 8 0 0 0-.66-6.54A88 88 0 1 1 128 216m12-88a12 12 0 1 1-12-12a12 12 0 0 1 12 12m-44 0a12 12 0 1 1-12-12a12 12 0 0 1 12 12m88 0a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/></g></svg></span><b>說一句話</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M128 200c-15.37 0-40.77-.18-70-17.64S19.31 143 16.28 131.82a7.94 7.94 0 0 1 5.46-9.82a69.6 69.6 0 0 1 30.82-.64c-7.63-23.88-4-42.44-1-51.71A8.2 8.2 0 0 1 61 64.18C68.56 65.79 81.28 70 94.6 80.8a108.5 108.5 0 0 0-6.6 38.38C88 178 128 200 128 200m106.26-78a69.6 69.6 0 0 0-30.82-.64c7.63-23.88 4-42.44 1-51.71a8.2 8.2 0 0 0-9.44-5.47c-7.52 1.61-20.24 5.8-33.56 16.62a108.5 108.5 0 0 1 6.56 38.38C168 178 128 200 128 200c15.37 0 40.77-.18 70-17.64s38.69-39.34 41.72-50.54a7.94 7.94 0 0 0-5.46-9.82" opacity=".2"/><path d="M245.83 121.63a15.53 15.53 0 0 0-9.52-7.33a73.5 73.5 0 0 0-22.17-2.22c4-19.85 1-35.55-2.06-44.86a16.15 16.15 0 0 0-18.79-10.88a85.5 85.5 0 0 0-28.55 12.12a94.6 94.6 0 0 0-27.11-33.25a16.05 16.05 0 0 0-19.26 0a94.5 94.5 0 0 0-27.11 33.25a85.5 85.5 0 0 0-28.55-12.12a16.15 16.15 0 0 0-18.79 10.88c-3 9.31-6 25-2.06 44.86a73.5 73.5 0 0 0-22.17 2.22a15.53 15.53 0 0 0-9.52 7.33a16 16 0 0 0-1.6 12.27c3.39 12.57 13.8 36.48 45.33 55.32S113.13 208 128.05 208s42.67 0 74-18.78c31.53-18.84 41.94-42.75 45.33-55.32a16 16 0 0 0-1.55-12.27M59.14 72.14a.2.2 0 0 1 .23-.15a70.4 70.4 0 0 1 25.81 11.67A118.7 118.7 0 0 0 80 119.17c0 18.74 3.77 34 9.11 46.28A123.6 123.6 0 0 1 69.57 140C51.55 108.62 55.3 84 59.14 72.14m3 103.35C35.47 159.57 26.82 140.05 24 129.7a59.8 59.8 0 0 1 22.5-1.17a129 129 0 0 0 9.15 19.41a142.3 142.3 0 0 0 34 39.56a115 115 0 0 1-27.55-12.01ZM128 190.4c-9.33-6.94-32-28.23-32-71.23C96 76.7 118.38 55.24 128 48c9.62 7.26 32 28.72 32 71.19c0 42.98-22.67 64.27-32 71.21m42.82-106.74A70.4 70.4 0 0 1 196.63 72a.2.2 0 0 1 .23.15c3.84 11.85 7.59 36.47-10.43 67.85a123.3 123.3 0 0 1-19.54 25.48c5.34-12.26 9.11-27.54 9.11-46.28a118.7 118.7 0 0 0-5.18-35.54M232 129.72c-2.77 10.25-11.4 29.81-38.09 45.77a115 115 0 0 1-27.55 12a142.3 142.3 0 0 0 34-39.56a129 129 0 0 0 9.15-19.41a59.7 59.7 0 0 1 22.49 1.19Z"/></g></svg></span><b>放一朵花</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M128 56c-80 0-112 72-112 72s32 72 112 72s112-72 112-72s-32-72-112-72m0 112a40 40 0 1 1 40-40a40 40 0 0 1-40 40" opacity=".2"/><path d="M247.31 124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57 61.26 162.88 48 128 48S61.43 61.26 36.34 86.35C17.51 105.18 9 124 8.69 124.76a8 8 0 0 0 0 6.5c.35.79 8.82 19.57 27.65 38.4C61.43 194.74 93.12 208 128 208s66.57-13.26 91.66-38.34c18.83-18.83 27.3-37.61 27.65-38.4a8 8 0 0 0 0-6.5M128 192c-30.78 0-57.67-11.19-79.93-33.25A133.5 133.5 0 0 1 25 128a133.3 133.3 0 0 1 23.07-30.75C70.33 75.19 97.22 64 128 64s57.67 11.19 79.93 33.25A133.5 133.5 0 0 1 231.05 128c-7.21 13.46-38.62 64-103.05 64m0-112a48 48 0 1 0 48 48a48.05 48.05 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32"/></g></svg></span><b>坐著看</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M16 152h32v56H16a8 8 0 0 1-8-8v-40a8 8 0 0 1 8-8M192.54 40A39.12 39.12 0 0 0 156 64a39.12 39.12 0 0 0-36.54-24C97.67 40 80 58.31 80 80c0 14.56 7 27.71 16.73 40H140a20 20 0 0 1 0 40h4l37.78-8.68C203.82 135.07 232 109.23 232 80c0-21.69-17.67-40-39.46-40" opacity=".2"/><path d="M230.33 141.06a24.34 24.34 0 0 0-18.61-4.77C230.5 117.33 240 98.48 240 80c0-26.47-21.29-48-47.46-48A47.58 47.58 0 0 0 156 48.75A47.58 47.58 0 0 0 119.46 32C93.29 32 72 53.53 72 80c0 11 3.24 21.69 10.06 33a31.87 31.87 0 0 0-14.75 8.4L44.69 144H16a16 16 0 0 0-16 16v40a16 16 0 0 0 16 16h104a8 8 0 0 0 1.94-.24l64-16a7 7 0 0 0 1.19-.4L226 182.82l.44-.2a24.6 24.6 0 0 0 3.93-41.56ZM119.46 48a31.15 31.15 0 0 1 29.14 19a8 8 0 0 0 14.8 0a31.15 31.15 0 0 1 29.14-19C209.59 48 224 62.65 224 80c0 19.51-15.79 41.58-45.66 63.9l-11.09 2.55A28 28 0 0 0 140 112h-39.32C92.05 100.36 88 90.12 88 80c0-17.35 14.41-32 31.46-32M16 160h24v40H16Zm203.43 8.21l-38 16.18L119 200H56v-44.69l22.63-22.62A15.86 15.86 0 0 1 89.94 128H140a12 12 0 0 1 0 24h-28a8 8 0 0 0 0 16h32a8.3 8.3 0 0 0 1.79-.2l67-15.41l.31-.08a8.6 8.6 0 0 1 6.3 15.9Z"/></g></svg></span><b>先離開</b><small>有老師陪</small></div></div></div><div class="pg">2</div></section>
+<section class="slide t-question" data-notes="教師先示範。"><div class="in"><div class="qmark"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M140 180a12 12 0 1 1-12-12a12 12 0 0 1 12 12M128 72c-22.06 0-40 16.15-40 36v4a8 8 0 0 0 16 0v-4c0-11 10.77-20 24-20s24 9 24 20s-10.77 20-24 20a8 8 0 0 0-8 8v8a8 8 0 0 0 16 0v-.72c18.24-3.35 32-17.9 32-35.28c0-19.85-17.94-36-40-36m104 56A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg></span></div><h2 class="big">我記得的他</h2><p class="sub">一件平常的小事</p></div><div class="pg">3</div></section>
+<section class="slide t-cards" data-notes="沒有想到要說什麼也沒關係。"><div class="in"><h2>可以說</h2><div class="cards n4 cards"><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M232 102c0 66-104 122-104 122S24 168 24 102a54 54 0 0 1 54-54c22.59 0 41.94 12.31 50 32c8.06-19.69 27.41-32 50-32a54 54 0 0 1 54 54" opacity=".2"/><path d="M178 40c-20.65 0-38.73 8.88-50 23.89C116.73 48.88 98.65 40 78 40a62.07 62.07 0 0 0-62 62c0 70 103.79 126.66 108.21 129a8 8 0 0 0 7.58 0C136.21 228.66 240 172 240 102a62.07 62.07 0 0 0-62-62m-50 174.8c-18.26-10.64-96-59.11-96-112.8a46.06 46.06 0 0 1 46-46c19.45 0 35.78 10.36 42.6 27a8 8 0 0 0 14.8 0c6.82-16.67 23.15-27 42.6-27a46.06 46.06 0 0 1 46 46c0 53.61-77.76 102.15-96 112.8"/></g></svg></span><b>謝謝你</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M231.66 213.73a8 8 0 0 1-9.93 9.93L194 215.5a72.05 72.05 0 0 1-101.94-39.61c1.31.07 2.62.11 3.94.11a72 72 0 0 0 67.93-95.88A72 72 0 0 1 223.5 186Z" opacity=".2"/><path d="M232.07 186.76a80 80 0 0 0-62.5-114.17a80 80 0 1 0-145.64 66.17l-7.27 24.71a16 16 0 0 0 19.87 19.87l24.71-7.27a80.4 80.4 0 0 0 25.18 7.35a80 80 0 0 0 108.34 40.65l24.71 7.27a16 16 0 0 0 19.87-19.86ZM62 159.5a8.3 8.3 0 0 0-2.26.32L32 168l8.17-27.76a8 8 0 0 0-.63-6A64 64 0 1 1 65.8 160.5a8 8 0 0 0-3.8-1m153.79 28.73L224 216l-27.76-8.17a8 8 0 0 0-6 .63a64.05 64.05 0 0 1-85.87-24.88a79.93 79.93 0 0 0 70.33-93.87a64 64 0 0 1 41.75 92.48a8 8 0 0 0-.63 6.04Z"/></g></svg></span><b>對不起</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M224 92a68 68 0 0 1-68 68H76a44 44 0 1 1 14.2-85.66v.11A68.06 68.06 0 0 1 224 92" opacity=".2"/><path d="m158.66 196.44l-32 48a8 8 0 1 1-13.32-8.88l32-48a8 8 0 0 1 13.32 8.88M232 92a76.08 76.08 0 0 1-76 76h-23.72l-29.62 44.44a8 8 0 1 1-13.32-8.88L113.05 168H76a52 52 0 0 1 0-104a53 53 0 0 1 8.92.76A76.08 76.08 0 0 1 232 92m-16 0a60.06 60.06 0 0 0-120-3.54a8 8 0 0 1-16-.92q.21-3.66.77-7.23A38 38 0 0 0 76 80a36 36 0 0 0 0 72h80a60.07 60.07 0 0 0 60-60"/></g></svg></span><b>我想你</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M184 128a56 56 0 1 1-56-56a56 56 0 0 1 56 56" opacity=".2"/><path d="M120 40V16a8 8 0 0 1 16 0v24a8 8 0 0 1-16 0m72 88a64 64 0 1 1-64-64a64.07 64.07 0 0 1 64 64m-16 0a48 48 0 1 0-48 48a48.05 48.05 0 0 0 48-48M58.34 69.66a8 8 0 0 0 11.32-11.32l-16-16a8 8 0 0 0-11.32 11.32Zm0 116.68l-16 16a8 8 0 0 0 11.32 11.32l16-16a8 8 0 0 0-11.32-11.32M192 72a8 8 0 0 0 5.66-2.34l16-16a8 8 0 0 0-11.32-11.32l-16 16A8 8 0 0 0 192 72m5.66 114.34a8 8 0 0 0-11.32 11.32l16 16a8 8 0 0 0 11.32-11.32ZM48 128a8 8 0 0 0-8-8H16a8 8 0 0 0 0 16h24a8 8 0 0 0 8-8m80 80a8 8 0 0 0-8 8v24a8 8 0 0 0 16 0v-24a8 8 0 0 0-8-8m112-88h-24a8 8 0 0 0 0 16h24a8 8 0 0 0 0-16"/></g></svg></span><b>再見</b></div></div></div><div class="pg">4</div></section>
+<section class="slide t-timer" data-notes="時間到可以再延長一兩分鐘。"><div class="in"><h2>寫給你</h2><div class="timer" data-s="360"><span>6:00</span></div><p class="sub">學習單第 1 題</p><p class="hint">按 空白鍵 開始／暫停，R 重設</p></div><div class="pg">5</div></section>
+<section class="slide t-question" data-notes="這一頁停著，播放音樂。"><div class="in"><div class="qmark"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M140 180a12 12 0 1 1-12-12a12 12 0 0 1 12 12M128 72c-22.06 0-40 16.15-40 36v4a8 8 0 0 0 16 0v-4c0-11 10.77-20 24-20s24 9 24 20s-10.77 20-24 20a8 8 0 0 0-8 8v8a8 8 0 0 0 16 0v-.72c18.24-3.35 32-17.9 32-35.28c0-19.85-17.94-36-40-36m104 56A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88"/></g></svg></span></div><h2 class="big">輪流道別</h2><p class="sub">慢慢來</p></div><div class="pg">6</div></section>
+<section class="slide t-cards" data-notes="寫學習單第 2、3 題，計時約 2 分鐘。"><div class="in"><h2>想念的時候</h2><div class="cards n4 cards"><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M231.66 213.73a8 8 0 0 1-9.93 9.93L194 215.5a72.05 72.05 0 0 1-101.94-39.61c1.31.07 2.62.11 3.94.11a72 72 0 0 0 67.93-95.88A72 72 0 0 1 223.5 186Z" opacity=".2"/><path d="M232.07 186.76a80 80 0 0 0-62.5-114.17a80 80 0 1 0-145.64 66.17l-7.27 24.71a16 16 0 0 0 19.87 19.87l24.71-7.27a80.4 80.4 0 0 0 25.18 7.35a80 80 0 0 0 108.34 40.65l24.71 7.27a16 16 0 0 0 19.87-19.86ZM62 159.5a8.3 8.3 0 0 0-2.26.32L32 168l8.17-27.76a8 8 0 0 0-.63-6A64 64 0 1 1 65.8 160.5a8 8 0 0 0-3.8-1m153.79 28.73L224 216l-27.76-8.17a8 8 0 0 0-6 .63a64.05 64.05 0 0 1-85.87-24.88a79.93 79.93 0 0 0 70.33-93.87a64 64 0 0 1 41.75 92.48a8 8 0 0 0-.63 6.04Z"/></g></svg></span><b>聊聊他</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M221.66 90.34L192 120l-56-56l29.66-29.66a8 8 0 0 1 11.31 0L221.66 79a8 8 0 0 1 0 11.34" opacity=".2"/><path d="m227.31 73.37l-44.68-44.69a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h44.69a15.86 15.86 0 0 0 11.31-4.69L227.31 96a16 16 0 0 0 0-22.63M92.69 208H48v-44.69l88-88L180.69 120ZM192 108.68L147.31 64l24-24L216 84.68Z"/></g></svg></span><b>寫下來</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M63.81 192.19c-47.89-79.81 16-159.62 151.64-151.64c7.98 135.68-71.83 199.53-151.64 151.64" opacity=".2"/><path d="M223.45 40.07a8 8 0 0 0-7.52-7.52C139.8 28.08 78.82 51 52.82 94a87.1 87.1 0 0 0-12.76 49c.57 15.92 5.21 32 13.79 47.85l-19.51 19.5a8 8 0 0 0 11.32 11.32l19.5-19.51C81 210.73 97.09 215.37 113 215.94q1.67.06 3.33.06A86.93 86.93 0 0 0 162 203.18c43-26 65.93-86.97 61.45-163.11m-69.7 149.43c-22.75 13.78-49.68 14-76.71.77l88.63-88.62a8 8 0 0 0-11.32-11.32L65.73 179c-13.19-27-13-54 .77-76.71c22.09-36.47 74.6-56.44 141.31-54.06c2.39 66.66-17.59 119.18-54.06 141.27"/></g></svg></span><b>走一走</b></div><div class="card"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M216 116.69V216h-64v-64h-48v64H40v-99.31l82.34-82.35a8 8 0 0 1 11.32 0Z" opacity=".2"/><path d="M240 208h-16v-72l2.34 2.34A8 8 0 0 0 237.66 127l-98.35-98.32a16 16 0 0 0-22.62 0L18.34 127a8 8 0 0 0 11.32 11.31L32 136v72H16a8 8 0 0 0 0 16h224a8 8 0 0 0 0-16M48 120l80-80l80 80v88h-48v-56a8 8 0 0 0-8-8h-48a8 8 0 0 0-8 8v56H48Zm96 88h-32v-48h32Z"/></g></svg></span><b>告訴家人</b></div></div></div><div class="pg">7</div></section>
+<section class="slide t-end" data-notes="搬動課桌椅前先說明：「現在要請幾位同學幫忙。」不要趁學生不在時搬走。"><div class="in"><div class="qmark"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><g fill="currentColor"><path d="M138.54 149.46C106.62 96.25 149.18 43.05 239.63 48.37c5.37 90.45-47.88 133.02-101.09 101.09M16.26 88.26c-3.8 64.61 34.21 95 72.21 72.21c22.8-38-7.6-76.01-72.21-72.21" opacity=".2"/><path d="M247.63 47.89a8 8 0 0 0-7.52-7.52c-51.76-3-93.32 12.74-111.18 42.22c-11.8 19.48-11.78 43.16-.16 65.74a71.4 71.4 0 0 0-14.17 26.95L98.33 159c7.82-16.33 7.52-33.36-1-47.49C84.09 89.73 53.62 78 15.79 80.27a8 8 0 0 0-7.52 7.52c-2.23 37.83 9.46 68.3 31.25 81.5A45.8 45.8 0 0 0 63.44 176A54.6 54.6 0 0 0 87 170.33l25 25V224a8 8 0 0 0 16 0v-29.49a55.6 55.6 0 0 1 12.27-35a73.9 73.9 0 0 0 33.31 8.4a60.9 60.9 0 0 0 31.83-8.86c29.48-17.84 45.26-59.4 42.22-111.16M86.06 146.74l-24.41-24.4a8 8 0 0 0-11.31 11.31l24.41 24.41c-9.61 3.18-18.93 2.39-26.94-2.46C32.47 146.31 23.79 124.32 24 96c28.31-.25 50.31 8.47 59.6 23.81c4.85 8.01 5.64 17.33 2.46 26.93m111.06-1.36c-13.4 8.11-29.15 8.73-45.15 2l53.69-53.7a8 8 0 0 0-11.31-11.32L140.65 136c-6.76-16-6.15-31.76 2-45.15c13.94-23 47-35.8 89.33-34.83c.96 42.32-11.84 75.42-34.86 89.36"/></g></svg></span></div><h2 class="big">想念可以留著，我們繼續往前</h2><p class="sub"></p></div><div class="pg">8</div></section>
+</div>
+<div id="tools"><button id="bPen" title="筆 (P)">筆</button><i data-c="#e11d48" style="background:#e11d48" class="sel"></i><i data-c="#2563eb" style="background:#2563eb"></i><i data-c="#16a34a" style="background:#16a34a"></i><i data-c="#111827" style="background:#111827"></i><button id="bEra" title="橡皮擦 (E)">橡皮擦</button><button id="bClr" title="清除本頁 (C)">清除本頁</button></div>
+<div id="bar"></div><div id="black"></div><div id="notes"></div>
+<div id="help">← → 換頁　A 解答　N 講者備註　F 全螢幕　B 黑畫面　P 筆　E 橡皮擦　C 清除</div>
+<script>
+const S=[...document.querySelectorAll(".slide")],st=document.getElementById("stage"),notes=document.getElementById("notes");
+let i=0,tm=null,left=0;
+try{const h=parseInt(location.hash.slice(1));if(h>0&&h<=S.length)i=h-1}catch(e){}
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(-50%,-50%) scale(${k})`}
+function stopT(){clearInterval(tm);tm=null}
+function resetT(){stopT();const t=S[i].querySelector(".timer");if(!t)return;left=+t.dataset.s;t.className="timer";paint(t)}
+function paint(t){t.querySelector("span").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
+function toggleT(){const t=S[i].querySelector(".timer");if(!t)return;if(tm){stopT();t.classList.remove("run");return}
+  if(left<=0)resetT();t.classList.add("run");tm=setInterval(()=>{left--;paint(t);if(left<=0){stopT();t.className="timer done"}},1000)}
+function go(n){stopT();i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle("on",k===i));
+  notes.textContent=`【第 ${i+1} 頁備註】\n`+(S[i].dataset.notes||"（無）");document.getElementById("bar").style.width=((i+1)/S.length*100)+"%";
+  history.replaceState(null,"","#"+(i+1));resetT();post()}
+function post(){try{if(parent!==window)parent.postMessage({lib:"slide",tool,i,n:S.length,notes:S[i].dataset.notes||"",title:document.title},"*")}catch(e){}}
+addEventListener("message",e=>{const d=e.data||{};if(d.lib!=="cmd")return;if(d.go!=null)go(d.go);if(d.tool)setTool(d.tool);if(d.color)setColor(d.color);if(d.clear)clearInk();if(d.key)key(d.key,{preventDefault(){}})});
+addEventListener("keydown",e=>key(e.key.toLowerCase(),e));
+function key(k,e){
+  if(["arrowright","pagedown","enter"].includes(k))go(i+1);else if(["arrowleft","pageup","backspace"].includes(k))go(i-1);
+  else if(k===" "){e.preventDefault();if(S[i].querySelector(".timer"))toggleT();else go(i+1)}
+  else if(k==="a"){const a=S[i].querySelector(".ans");if(a)a.classList.toggle("on")}else if(k==="r")resetT();else if(k==="n")notes.classList.toggle("on");else if(k==="b")document.getElementById("black").classList.toggle("on");
+  else if(k==="f"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==="p")setTool("pen");else if(k==="e")setTool("eraser");else if(k==="c")clearInk();else if(k==="escape"&&tool)setTool("off");
+  else if(k==="home")go(0);else if(k==="end")go(S.length-1)}
+st.addEventListener("click",e=>{if(tool)return;if(e.target.closest(".timer"))return toggleT();go(e.clientX>innerWidth/2?i+1:i-1)});
+addEventListener("resize",fit);
+let tool=null,penColor="#e11d48";
+function ink(d){let c=d.querySelector(".ink");if(c)return c;c=document.createElement("canvas");c.className="ink";c.width=2560;c.height=1440;d.appendChild(c);
+  const g=c.getContext("2d");g.lineCap=g.lineJoin="round";let down=false,lx=0,ly=0;
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*2560/r.width,(e.clientY-r.top)*1440/r.height]};
+  const wid=e=>tool==="eraser"?70:(e.pointerType==="pen"&&e.pressure?4+e.pressure*7:7);
+  c.addEventListener("pointerdown",e=>{if(!tool)return;e.preventDefault();e.stopPropagation();c.setPointerCapture(e.pointerId);down=true;[lx,ly]=pos(e);
+    g.globalCompositeOperation=tool==="eraser"?"destination-out":"source-over";g.strokeStyle=g.fillStyle=penColor;g.beginPath();g.arc(lx,ly,wid(e)/2,0,7);g.fill()});
+  c.addEventListener("pointermove",e=>{if(!down)return;const[x,y]=pos(e);g.lineWidth=wid(e);g.beginPath();g.moveTo(lx,ly);g.lineTo(x,y);g.stroke();lx=x;ly=y});
+  ["pointerup","pointercancel","pointerleave"].forEach(t=>c.addEventListener(t,()=>down=false));
+  c.addEventListener("click",e=>e.stopPropagation());return c}
+function setTool(t){tool=(t==="off"||tool===t)?null:t;document.body.classList.toggle("drawing",!!tool);document.body.classList.toggle("erasing",tool==="eraser");
+  document.getElementById("bPen").classList.toggle("on",tool==="pen");document.getElementById("bEra").classList.toggle("on",tool==="eraser");post()}
+function setColor(c){penColor=c;document.querySelectorAll("#tools i").forEach(x=>x.classList.toggle("sel",x.dataset.c===c));if(tool!=="pen")setTool("pen")}
+function clearInk(){const c=S[i].querySelector(".ink");if(c)c.getContext("2d").clearRect(0,0,2560,1440)}
+S.forEach(ink);
+document.getElementById("bPen").onclick=()=>setTool("pen");document.getElementById("bEra").onclick=()=>setTool("eraser");document.getElementById("bClr").onclick=clearInk;
+document.querySelectorAll("#tools i").forEach(x=>x.onclick=()=>setColor(x.dataset.c));
+fit();go(i);
+if(parent!==window){document.getElementById("help").style.display="none";document.body.classList.add("embed")}
+</script>
+</body>
+</html>
